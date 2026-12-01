@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icone-180.png">
-  <link rel="stylesheet" href="estilo.css?v=4">
+  <link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
   <header class="topo">
@@ -64,6 +64,13 @@
         <p class="rotulo">3. Acabamento</p>
         <label class="marcar"><input type="checkbox" name="cortar" checked>
           <span><b>Cortar pausas e respiros</b><small>Tira os silêncios entre as frases. O vídeo fica mais curto e dinâmico.</small></span></label>
+
+        <p class="rotulo">4. Crédito de quem fala <span class="opcional">(opcional)</span></p>
+        <div class="credito-campos">
+          <input name="cred_nome" class="campo" placeholder="Nome (ex.: Margarida Salomão)" autocomplete="off" maxlength="60">
+          <input name="cred_cargo" class="campo" placeholder="Cargo (ex.: Prefeita)" autocomplete="off" maxlength="60">
+        </div>
+        <p class="dica">Aparece por 5 segundos quando a pessoa começa a falar. Deixe vazio para não ter crédito.</p>
         <p class="erro" id="erro-envio" hidden></p>
         <button class="botao" id="b-enviar">Enviar</button>
       </form>
@@ -107,12 +114,20 @@
         Suas correções ficam salvas neste celular até você aprovar.</p>
       <div class="player" id="player">
         <video id="r-video" playsinline preload="auto"></video>
+        <div class="player-cred" id="r-cred" hidden><span class="n"></span><span class="c"></span></div>
         <div class="player-leg" id="r-leg" hidden></div>
         <div class="player-aviso" id="r-aviso">Preparando o vídeo…</div>
         <div class="player-play" id="r-play" hidden>▶</div>
         <div class="player-tempo" id="r-tempo"></div>
       </div>
       <a class="link-drive" id="r-drive" target="_blank" rel="noopener" hidden>Abrir o vídeo original no Google Drive</a>
+      <details class="r-credito" id="r-credito">
+        <summary>Crédito de quem fala</summary>
+        <div class="credito-campos">
+          <input id="r-cred-nome" class="campo" placeholder="Nome" autocomplete="off" maxlength="60">
+          <input id="r-cred-cargo" class="campo" placeholder="Cargo" autocomplete="off" maxlength="60">
+        </div>
+      </details>
       <ol class="frases" id="frases"></ol>
       <div class="rodape-fixo">
         <span id="r-contagem"></span>
@@ -122,6 +137,6 @@
   </template>
 
   <script src="config.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -87,7 +87,8 @@
       erro.hidden = true;
       b.disabled = true; b.textContent = "Conferindo o link…";
       post({ acao: "criar", link: f.link.value.trim(), formato: f.formato.value, juntar: f.juntar.value,
-        cortar_pausas: f.cortar.checked })
+        cortar_pausas: f.cortar.checked,
+        credito: { nome: f.cred_nome.value.trim(), cargo: f.cred_cargo.value.trim() } })
         .then(function (r) {
           if (r.ids.length === 1) { location.hash = "#/p/" + r.id; return; }
           telaInicio();  // vários pedidos: mostra todos na lista
@@ -185,6 +186,16 @@
       var ol = $("#frases");
       $("#revisao").hidden = false;
       $("#r-drive").href = p.link || "https://drive.google.com/file/d/" + p.arquivo_id + "/view";
+      var cred = p.credito || {};
+      $("#r-cred-nome").value = rascunho.cred_nome !== undefined ? rascunho.cred_nome : cred.nome || "";
+      $("#r-cred-cargo").value = rascunho.cred_cargo !== undefined ? rascunho.cred_cargo : cred.cargo || "";
+      $("#r-credito").open = !!(cred.nome || cred.cargo);
+      ["nome", "cargo"].forEach(function (k) {
+        $("#r-cred-" + k).addEventListener("input", function () {
+          rascunho["cred_" + k] = this.value;
+          localStorage.setItem(chave, JSON.stringify(rascunho));
+        });
+      });
       var player = montarPlayer(p);
 
       p.legendas.forEach(function (l, i) {
@@ -234,7 +245,8 @@
           return { ini: l.ini, fim: l.fim, texto: li.querySelector(".texto").textContent.replace(/\s+/g, " ").trim() };
         });
         b.disabled = true; b.textContent = "Enviando…";
-        post({ acao: "aprovar", id: id, legendas: legendas }).then(function () {
+        var credito = { nome: $("#r-cred-nome").value.trim(), cargo: $("#r-cred-cargo").value.trim() };
+        post({ acao: "aprovar", id: id, legendas: legendas, credito: credito }).then(function () {
           localStorage.removeItem(chave);
           $("#revisao").hidden = true;
           atualizar();
@@ -308,6 +320,12 @@
         leg.firstChild.textContent = texto;
       }
       relogio.textContent = tempo(t) + " / " + tempo(v.duration || 0);
+      // caixa de crédito: 5 s a partir da primeira fala, como no vídeo final
+      var ini0 = ls.length ? ls[0].ini : 0, cn = $("#r-cred-nome").value.trim(),
+        cc = $("#r-cred-cargo").value.trim(), cr = $("#r-cred");
+      cr.hidden = !(cn || cc) || t < ini0 || t >= ini0 + 5;
+      cr.querySelector(".n").textContent = cn;
+      cr.querySelector(".c").textContent = cc;
       if (i !== atual) {
         if (atual >= 0 && ol.children[atual]) ol.children[atual].classList.remove("tocando");
         atual = i;
