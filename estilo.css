@@ -67,6 +67,12 @@ h2 { font-size: 19px; margin: 0 0 10px; }
 .d-desfoque { background: repeating-linear-gradient(45deg, #c9d5ec 0 4px, #e6ecf7 4px 8px); }
 .d-desfoque::after { left: 0; right: 0; top: 19px; height: 18px; }
 .d-original { width: 56px; height: 34px; }
+.d-separados, .d-colado { border: 0; width: 44px; }
+.d-separados::after { left: 0; top: 6px; width: 12px; height: 44px; border-radius: 3px;
+  box-shadow: 16px 0 0 var(--azul), 32px 0 0 var(--azul); }
+.d-colado::after { left: 0; top: 6px; width: 44px; height: 44px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--azul) 0 30%, #6d8fd0 30% 65%, var(--azul) 65%); }
+.sucesso { background: #e3f4ea; color: var(--verde); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 0 0 14px; }
 .d-original::after { inset: 0; }
 
 .lista { list-style: none; margin: 0; padding: 0; }

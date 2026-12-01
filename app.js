@@ -78,13 +78,22 @@
   function telaInicio() {
     usar("t-inicio");
     app.querySelectorAll("[data-conta]").forEach(function (el) { el.textContent = PJF.CONTA; });
+    $("#link").addEventListener("input", function () {
+      $("#b-pasta").hidden = this.value.indexOf("/folders/") < 0;
+    });
     $("#f-envio").onsubmit = function (e) {
       e.preventDefault();
       var f = e.target, b = $("#b-enviar"), erro = $("#erro-envio");
       erro.hidden = true;
       b.disabled = true; b.textContent = "Conferindo o link…";
-      post({ acao: "criar", link: f.link.value.trim(), formato: f.formato.value })
-        .then(function (r) { location.hash = "#/p/" + r.id; })
+      post({ acao: "criar", link: f.link.value.trim(), formato: f.formato.value, juntar: f.juntar.value })
+        .then(function (r) {
+          if (r.ids.length === 1) { location.hash = "#/p/" + r.id; return; }
+          telaInicio();  // vários pedidos: mostra todos na lista
+          var ok = $("#ok-envio");
+          ok.textContent = "✓ " + r.ids.length + " vídeos enviados. Cada um aparece na lista abaixo.";
+          ok.hidden = false;
+        })
         .catch(function (err) {
           if (/código da equipe/i.test(err.message)) localStorage.removeItem("pjf_codigo");
           erro.textContent = err.message; erro.hidden = false;
@@ -174,7 +183,7 @@
       var rascunho = JSON.parse(localStorage.getItem(chave) || "{}");
       var ol = $("#frases");
       $("#revisao").hidden = false;
-      $("#r-drive").href = "https://drive.google.com/file/d/" + p.arquivo_id + "/view";
+      $("#r-drive").href = p.link || "https://drive.google.com/file/d/" + p.arquivo_id + "/view";
       var player = montarPlayer(p);
 
       p.legendas.forEach(function (l, i) {

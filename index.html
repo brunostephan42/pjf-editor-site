@@ -32,9 +32,21 @@
     <section class="cartao">
       <h1>Novo vídeo</h1>
       <form id="f-envio">
-        <label class="rotulo" for="link">1. Cole o link do vídeo no Google Drive</label>
-        <input id="link" name="link" class="campo" type="url" inputmode="url" placeholder="https://drive.google.com/file/d/…" required>
-        <p class="aviso">⚠️ O vídeo precisa estar compartilhado com <b data-conta></b> ou como <b>“Qualquer pessoa com o link”</b>.</p>
+        <label class="rotulo" for="link">1. Cole o link do vídeo (ou de uma pasta) no Google Drive</label>
+        <input id="link" name="link" class="campo" type="url" inputmode="url" placeholder="https://drive.google.com/…" required>
+        <p class="aviso">⚠️ O vídeo (ou a pasta) precisa estar compartilhado com <b data-conta></b> ou como <b>“Qualquer pessoa com o link”</b>.</p>
+
+        <div id="b-pasta" hidden>
+          <p class="rotulo">Vários vídeos da pasta</p>
+          <div class="opcoes">
+            <label class="opcao"><input type="radio" name="juntar" value="separados" checked>
+              <span class="desenho d-separados"></span>
+              <span><b>Separados</b><small>Um vídeo pronto para cada arquivo, cada um com a sua revisão.</small></span></label>
+            <label class="opcao"><input type="radio" name="juntar" value="colado">
+              <span class="desenho d-colado"></span>
+              <span><b>Um colado no outro</b><small>Vira um vídeo só, na ordem do nome dos arquivos.</small></span></label>
+          </div>
+        </div>
 
         <p class="rotulo">2. Formato do vídeo final</p>
         <div class="opcoes">
@@ -53,6 +65,7 @@
       </form>
     </section>
     <section class="cartao">
+      <p class="sucesso" id="ok-envio" hidden></p>
       <h2>Pedidos recentes</h2>
       <ul class="lista" id="lista"><li class="vazio">Carregando…</li></ul>
     </section>
