@@ -86,7 +86,8 @@
       var f = e.target, b = $("#b-enviar"), erro = $("#erro-envio");
       erro.hidden = true;
       b.disabled = true; b.textContent = "Conferindo o link…";
-      post({ acao: "criar", link: f.link.value.trim(), formato: f.formato.value, juntar: f.juntar.value })
+      post({ acao: "criar", link: f.link.value.trim(), formato: f.formato.value, juntar: f.juntar.value,
+        cortar_pausas: f.cortar.checked })
         .then(function (r) {
           if (r.ids.length === 1) { location.hash = "#/p/" + r.id; return; }
           telaInicio();  // vários pedidos: mostra todos na lista

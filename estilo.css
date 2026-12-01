@@ -72,6 +72,13 @@ h2 { font-size: 19px; margin: 0 0 10px; }
   box-shadow: 16px 0 0 var(--azul), 32px 0 0 var(--azul); }
 .d-colado::after { left: 0; top: 6px; width: 44px; height: 44px; border-radius: 3px;
   background: linear-gradient(90deg, var(--azul) 0 30%, #6d8fd0 30% 65%, var(--azul) 65%); }
+.marcar {
+  display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--borda);
+  border-radius: 12px; padding: 12px; cursor: pointer;
+}
+.marcar:has(input:checked) { border-color: var(--azul); background: var(--azul-claro); }
+.marcar input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--azul); }
+.marcar small { display: block; color: var(--cinza); font-size: 14px; }
 .sucesso { background: #e3f4ea; color: var(--verde); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 0 0 14px; }
 .d-original::after { inset: 0; }
 

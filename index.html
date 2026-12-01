@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icone-180.png">
-  <link rel="stylesheet" href="estilo.css?v=3">
+  <link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
   <header class="topo">
@@ -60,6 +60,10 @@
             <span class="desenho d-original"></span>
             <span><b>Como foi gravado</b><small>Deitado continua deitado.</small></span></label>
         </div>
+
+        <p class="rotulo">3. Acabamento</p>
+        <label class="marcar"><input type="checkbox" name="cortar" checked>
+          <span><b>Cortar pausas e respiros</b><small>Tira os silêncios entre as frases. O vídeo fica mais curto e dinâmico.</small></span></label>
         <p class="erro" id="erro-envio" hidden></p>
         <button class="botao" id="b-enviar">Enviar</button>
       </form>
@@ -118,6 +122,6 @@
   </template>
 
   <script src="config.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
