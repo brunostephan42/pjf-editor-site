@@ -175,7 +175,8 @@
 
       function contar() {
         var n = app.querySelectorAll(".frases li.editada, .frases li.apagada").length;
-        $("#r-contagem").textContent = p.legendas.length + " frases" + (n ? " · " + n + " corrigidas" : "");
+        $("#r-contagem").textContent = p.legendas.length + " frases" +
+          (n ? " · " + n + (n === 1 ? " corrigida" : " corrigidas") : "");
       }
       contar();
 
