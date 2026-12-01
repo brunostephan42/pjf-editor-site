@@ -7,8 +7,10 @@
   var NOMES_STATUS = {
     na_fila: "Na fila", transcrevendo: "Transcrevendo", revisar: "Revisar",
     aprovado: "Na fila do vídeo", renderizando: "Gerando vídeo", pronto: "Pronto",
-    erro: "Erro", expirado: "Expirado"
+    erro: "Erro", expirado: "Expirado", cancelado: "Cancelado"
   };
+  var FINAIS = ["pronto", "expirado", "cancelado"];
+  var timerPrevia = null;
 
   /* ---------- conversa com o carteiro ---------- */
   function get(params) {
@@ -38,7 +40,13 @@
     s = Math.floor(s);
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
-  function parar() { if (timer) clearTimeout(timer); timer = null; }
+  function parar() {
+    if (timer) clearTimeout(timer);
+    if (timerPrevia) clearTimeout(timerPrevia);
+    timer = timerPrevia = null;
+    var v = document.getElementById("r-video");  // solta o vídeo da memória ao sair da tela
+    if (v && v.src) { v.pause(); URL.revokeObjectURL(v.src); }
+  }
 
   /* ---------- telas ---------- */
   function rota() {
@@ -122,8 +130,9 @@
           $("#p-ver").href = p.link_ver;
         }
         var erro = $("#p-erro");
-        erro.hidden = p.status !== "erro" && p.status !== "expirado";
+        erro.hidden = ["erro", "expirado", "cancelado"].indexOf(p.status) < 0;
         erro.textContent = p.mensagem || "";
+        $("#b-cancelar").hidden = FINAIS.indexOf(p.status) >= 0;
         if (p.status === "revisar" && !revisaoMontada) {
           revisaoMontada = true;
           montarRevisao(p);
@@ -136,6 +145,20 @@
       });
     }
     atualizar();
+
+    $("#b-cancelar").onclick = function () {
+      var b = this;
+      if (!confirm("Cancelar este vídeo? O PC para de trabalhar nele e não dá para desfazer.")) return;
+      b.disabled = true; b.textContent = "Cancelando…";
+      post({ acao: "cancelar", id: id }).then(function () {
+        localStorage.removeItem("pjf_rascunho_" + id);
+        parar();
+        $("#revisao").hidden = true;
+        atualizar();
+      }).catch(function (err) {
+        alert("Não deu certo: " + err.message);
+      }).then(function () { b.disabled = false; b.textContent = "Cancelar vídeo"; });
+    };
 
     function marcarEtapas(status) {
       var ordem = ["na_fila", "transcrevendo", "revisar", "renderizando", "pronto"];
@@ -151,14 +174,18 @@
       var rascunho = JSON.parse(localStorage.getItem(chave) || "{}");
       var ol = $("#frases");
       $("#revisao").hidden = false;
-      $("#r-video").src = "https://drive.google.com/file/d/" + p.arquivo_id + "/preview";
+      $("#r-drive").href = "https://drive.google.com/file/d/" + p.arquivo_id + "/view";
+      var player = montarPlayer(p);
 
       p.legendas.forEach(function (l, i) {
         var li = document.createElement("li");
-        li.innerHTML = '<span class="tempo"></span><div class="texto" contenteditable="true" ' +
+        li.innerHTML = '<button type="button" class="tempo"></button><div class="texto" contenteditable="true" ' +
           'spellcheck="true" lang="pt-BR" enterkeyhint="done"></div>';
-        li.querySelector(".tempo").textContent = tempo(l.ini);
+        var bt = li.querySelector(".tempo");
+        bt.textContent = "▶ " + tempo(l.ini);
+        bt.onclick = function () { player.tocarDe(i); };
         var t = li.querySelector(".texto");
+        t.addEventListener("focus", function () { player.irPara(i); });
         t.textContent = rascunho[i] !== undefined ? rascunho[i] : l.texto;
         function marcar() {
           var v = t.textContent.trim();
@@ -207,6 +234,92 @@
         });
       };
     }
+  }
+
+  /* ---------- player da revisão ----------
+     O PC manda uma versão leve do vídeo uns 20 s depois da legenda; o carteiro a entrega
+     aqui (o Drive não deixa sites tocarem vídeos dele direto). */
+  function montarPlayer(p) {
+    var id = p.id, v = $("#r-video"), aviso = $("#r-aviso"), leg = $("#r-leg"),
+      play = $("#r-play"), relogio = $("#r-tempo"), ol = $("#frases");
+    var pronto = false, atual = -1, esperas = 0;
+
+    function falhou(msg) {
+      aviso.textContent = msg;
+      $("#r-drive").hidden = false;
+    }
+    function carregar(temPrevia) {
+      if (location.hash.indexOf(id) < 0) return;
+      if (!temPrevia) {
+        if (++esperas > 40) return falhou("O vídeo de revisão não chegou. Use o link abaixo.");
+        timerPrevia = setTimeout(function () {
+          get({ acao: "status", id: id }).then(function (s) {
+            if (s.status === "revisar") carregar(s.tem_previa);
+          }).catch(function () { carregar(false); });
+        }, 6000);
+        return;
+      }
+      aviso.textContent = "Baixando o vídeo…";
+      post({ acao: "previa", id: id }).then(function (r) {
+        if (!r.previa) return carregar(false);
+        return fetch("data:video/mp4;base64," + r.previa).then(function (x) { return x.blob(); })
+          .then(function (blob) {
+            if (location.hash.indexOf(id) < 0) return;
+            v.src = URL.createObjectURL(blob);
+          });
+      }).catch(function () { falhou("Não consegui baixar o vídeo. Use o link abaixo."); });
+    }
+    carregar(p.tem_previa);
+
+    v.addEventListener("loadedmetadata", function () {
+      pronto = true;
+      aviso.hidden = true;
+      play.hidden = false;
+      sincronizar();
+    });
+    v.addEventListener("error", function () { if (v.src) falhou("Não consegui tocar o vídeo."); });
+    v.addEventListener("play", function () { play.hidden = true; });
+    v.addEventListener("pause", function () { play.hidden = false; });
+    v.addEventListener("timeupdate", sincronizar);
+    v.addEventListener("seeked", sincronizar);
+    $("#player").addEventListener("click", function () {
+      if (!pronto) return;
+      if (v.paused) v.play(); else v.pause();
+    });
+
+    function sincronizar() {
+      var t = v.currentTime, ls = p.legendas, i = -1;
+      for (var k = 0; k < ls.length && ls[k].ini <= t + 0.05; k++) i = k;
+      var dentro = i >= 0 && t < ls[i].fim;
+      var texto = dentro ? ol.children[i].querySelector(".texto").textContent.trim() : "";
+      leg.hidden = !texto;
+      if (texto) {
+        leg.innerHTML = "<span></span>";
+        leg.firstChild.textContent = texto;
+      }
+      relogio.textContent = tempo(t) + " / " + tempo(v.duration || 0);
+      if (i !== atual) {
+        if (atual >= 0 && ol.children[atual]) ol.children[atual].classList.remove("tocando");
+        atual = i;
+        if (i >= 0) {
+          ol.children[i].classList.add("tocando");
+          var editando = ol.contains(document.activeElement);
+          if (!v.paused && !editando) ol.children[i].scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      }
+    }
+
+    return {
+      tocarDe: function (i) {   // botão do horário: toca a partir da frase
+        if (!pronto) return;
+        v.currentTime = Math.max(0, p.legendas[i].ini - 0.1);
+        v.play();
+      },
+      irPara: function (i) {    // começou a corrigir uma frase: deixa o vídeo parado nela
+        if (!pronto || !v.paused) return;
+        v.currentTime = p.legendas[i].ini;
+      }
+    };
   }
 
   window.addEventListener("hashchange", rota);

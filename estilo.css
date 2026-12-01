@@ -11,6 +11,7 @@
   --raio: 14px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--fundo); color: var(--texto);
@@ -87,12 +88,50 @@ h2 { font-size: 19px; margin: 0 0 10px; }
 .barra div { height: 100%; width: 0; background: var(--azul); transition: width .6s; }
 .msg { font-weight: 600; margin: 10px 0 0; }
 
-.previa summary { cursor: pointer; color: var(--azul); font-weight: 600; padding: 6px 0; }
-.previa iframe { width: 100%; aspect-ratio: 9 / 16; max-height: 70vh; border: 0; border-radius: 10px; background: #000; }
+.selo.cancelado, .selo.expirado { background: #eceef2; color: var(--cinza); }
+
+.cancelar {
+  display: block; margin: 14px auto 0; background: none; border: 0; padding: 8px;
+  color: var(--vermelho); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer;
+}
+
+/* Player quadrado que fica preso no topo enquanto rola as frases */
+.player {
+  position: sticky; top: calc(max(14px, env(safe-area-inset-top)) + 43px); z-index: 4;
+  width: 100%; max-width: min(100%, 46vh); margin: 6px auto 0; aspect-ratio: 1 / 1;
+  background: #000; border-radius: 12px; overflow: hidden; cursor: pointer;
+  box-shadow: 0 0 0 6px #fff;  /* esconde as frases que passam por trás */
+  -webkit-user-select: none; user-select: none;
+}
+.player video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.player-leg {
+  position: absolute; left: 6%; right: 6%; bottom: 13%; text-align: center; pointer-events: none;
+}
+.player-leg span {
+  background: rgba(0, 0, 0, .75); color: #fff; padding: 2px 7px; line-height: 1.5;
+  font: 700 15px/1.5 "Roboto Slab", Georgia, serif; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.player-aviso, .player-play {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; text-align: center; padding: 20px; pointer-events: none;
+}
+.player-aviso { font-size: 15px; background: #111; }
+.player-play { font-size: 46px; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+.player-tempo {
+  position: absolute; right: 8px; top: 8px; font-size: 12px; color: #fff; pointer-events: none;
+  background: rgba(0, 0, 0, .5); padding: 1px 7px; border-radius: 99px; font-variant-numeric: tabular-nums;
+}
+.player-tempo:empty { display: none; }
+.link-drive { display: block; text-align: center; font-size: 14px; color: var(--azul); margin-top: 8px; }
 
 .frases { list-style: none; padding: 0; margin: 10px 0 90px; }
 .frases li { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--borda); padding: 4px 0; }
-.frases .tempo { flex: none; width: 44px; font-size: 13px; color: var(--cinza); font-variant-numeric: tabular-nums; }
+.frases .tempo {
+  flex: none; width: 50px; font: inherit; font-size: 13px; color: var(--azul); font-variant-numeric: tabular-nums;
+  background: var(--azul-claro); border: 0; border-radius: 99px; padding: 4px 0; cursor: pointer;
+}
+.frases li.tocando { background: #fff8e1; }
+.frases li.tocando .tempo { background: var(--azul); color: #fff; }
 .frases .texto {
   flex: 1; padding: 9px 8px; border-radius: 8px; min-height: 1.45em; cursor: text;
   outline: none; word-break: break-word;

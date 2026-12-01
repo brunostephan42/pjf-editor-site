@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icone-180.png">
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
   <header class="topo">
@@ -80,16 +80,22 @@
         <p class="dica">O vídeo fica disponível por 30 dias.</p>
       </div>
       <p class="erro" id="p-erro" hidden></p>
+      <button class="cancelar" id="b-cancelar" hidden>Cancelar vídeo</button>
     </section>
 
     <section class="cartao" id="revisao" hidden>
       <h2>Revise a legenda</h2>
-      <p class="dica">Toque numa frase para corrigir. Para apagar uma frase, deixe-a vazia.
+      <p class="dica">Toque no vídeo para tocar/pausar. Toque no <b>horário</b> de uma frase para
+        ouvir a partir dela, e no <b>texto</b> para corrigir. Para apagar uma frase, deixe-a vazia.
         Suas correções ficam salvas neste celular até você aprovar.</p>
-      <details class="previa">
-        <summary>Ver o vídeo original</summary>
-        <iframe id="r-video" allow="autoplay" loading="lazy"></iframe>
-      </details>
+      <div class="player" id="player">
+        <video id="r-video" playsinline preload="auto"></video>
+        <div class="player-leg" id="r-leg" hidden></div>
+        <div class="player-aviso" id="r-aviso">Preparando o vídeo…</div>
+        <div class="player-play" id="r-play" hidden>▶</div>
+        <div class="player-tempo" id="r-tempo"></div>
+      </div>
+      <a class="link-drive" id="r-drive" target="_blank" rel="noopener" hidden>Abrir o vídeo original no Google Drive</a>
       <ol class="frases" id="frases"></ol>
       <div class="rodape-fixo">
         <span id="r-contagem"></span>
@@ -99,6 +105,6 @@
   </template>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
