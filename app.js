@@ -53,8 +53,17 @@
     usar("t-codigo");
     $("#f-codigo").onsubmit = function (e) {
       e.preventDefault();
+      var b = e.target.querySelector("button"), erro = $("#erro-codigo");
+      erro.hidden = true;
+      b.disabled = true; b.textContent = "Conferindo…";
       localStorage.setItem("pjf_codigo", e.target.codigo.value.trim());
-      rota();
+      post({ acao: "entrar" }).then(rota).catch(function (err) {
+        localStorage.removeItem("pjf_codigo");
+        erro.textContent = /código da equipe/i.test(err.message)
+          ? "Código errado. Confira e tente de novo." : "Sem conexão (" + err.message + ").";
+        erro.hidden = false;
+        b.disabled = false; b.textContent = "Entrar";
+      });
     };
   }
 
